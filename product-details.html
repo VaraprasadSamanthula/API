@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .product-card {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .product-card.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #product {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            object-fit: contain;
+            margin: 0 auto 30px;
+            display: block;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        #title {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        #desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        #price {
+            color: #27ae60;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #rate {
+            color: #f39c12;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        #reviews {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Product Finder</h1>
+        
+        <div class="search-box">
+            <input id="number" type="number" placeholder="Enter product id (1-20)" />
+            <button onclick="getdata()">Search</button>
+        </div>
+        
+        <div class="product-card" id="productCard">
+            <img id="product" />
+            <h3 id="title"></h3>
+            <p id="desc"></p>
+            <h4 id="price"></h4>
+            <h4 id="rate"></h4>
+            <h4 id="reviews"></h4>
+        </div>
+    </div>
+    <script>
+        async function getdata() {
+            try {
+                const p = document.getElementById('number').value;
+
+                const response = await fetch(`https://fakestoreapi.com/products/${p}`);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data');
+                }
+                const data = await response.json();
+                const product = document.getElementById('product');
+                product.src = data.image;
+                const t=document.getElementById('title');
+                t.innerText=data.title;
+                const d=document.getElementById('desc');
+                d.innerText=`Description: ${data.description}`;
+                const pr=document.getElementById('price');
+                pr.innerText=`Price: $${data.price.toFixed(2)}`;
+                const r=document.getElementById('rate');
+                r.innerText=`Rating: ${data.rating.rate}`;
+                const r1=document.getElementById('reviews');
+                r1.innerText=`Reviews: ${data.rating.count}`;
+                
+                document.getElementById('productCard').classList.add('show');
+            } catch (err) {
+                console.error('Error fetching data:', err);
+            }
+        }
+    </script>
+
+</body>
+</html>
